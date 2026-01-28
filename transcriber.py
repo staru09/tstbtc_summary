@@ -318,6 +318,7 @@ def transcribe(
     no_metadata: bool,
     needs_review: bool,
     cutoff_date: str,
+    nocheck: bool,
     correct: bool,
     llm_provider: str,
 ) -> None:
