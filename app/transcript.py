@@ -12,9 +12,8 @@ from typing import (
 
 import feedparser
 import requests
-import static_ffmpeg
 import yt_dlp
-from clint.textui import progress
+from tqdm import tqdm
 
 from app import (
     __app_name__,
@@ -160,13 +159,7 @@ class Source:
                     "The date must be a string or datetime.date object.")
 
     def initialize(self):
-        try:
-            # FFMPEG installed on first use.
-            self.logger.debug("Initializing FFMPEG...")
-            static_ffmpeg.add_paths()
-            self.logger.debug("Initialized FFMPEG")
-        except Exception as e:
-            raise Exception("Error initializing")
+        pass
 
     def __str__(self):
         default_print_keys = ["tags", "speakers", "category"]
@@ -240,8 +233,13 @@ class Audio(Source):
                         self.logger.warning(
                             "Content length not available. Unable to display progress bar.")
                     else:
-                        chunked_audio = progress.bar(
-                            chunked_audio, expected_size=(int(total_length) / 1024) + 1)
+                        chunked_audio = tqdm(
+                            chunked_audio, 
+                            total=(int(total_length) // 1024) + 1,
+                            unit='KB',
+                            unit_scale=True,
+                            desc=f"Downloading {self.title}"
+                        )
                     for chunk in chunked_audio:
                         if chunk:
                             f.write(chunk)

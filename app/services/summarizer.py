@@ -2,8 +2,7 @@ from app.transcript import Transcript
 from app.logging import get_logger
 import openai
 from app.config import settings
-import google.generativeai as genai
-from google.generativeai.types import GenerationConfig
+from google import genai
 
 logger = get_logger()
 
@@ -18,7 +17,7 @@ class SummarizerService:
             self.client = openai
             self.client.api_key = settings.OPENAI_API_KEY
         elif self.provider == 'google':
-            genai.configure(api_key=settings.GOOGLE_API_KEY)
+            self.google_client = genai.Client(api_key=settings.GOOGLE_API_KEY)
             if self.model == 'gpt-4o': # Default overwrite for google
                 self.model = 'gemini-2.0-flash'
         else:
@@ -124,15 +123,12 @@ Provide a comprehensive summary covering the main topics, key arguments, and imp
                 )
                 return response.choices[0].message.content
             elif self.provider == 'google':
-                model = genai.GenerativeModel(
-                    self.model,
-                    generation_config=GenerationConfig(
+                response = self.google_client.models.generate_content(
+                    model=self.model,
+                    contents=prompt,
+                    config=genai.types.GenerateContentConfig(
                         max_output_tokens=4096,
                     )
-                )
-                response = model.generate_content(
-                    prompt,
-                    request_options={"timeout": 300}  # 5 minute timeout
                 )
                 return response.text
         except Exception as e:

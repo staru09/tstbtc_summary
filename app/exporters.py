@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 
 from app.logging import get_logger
 from app.transcript import Transcript
-from app import __version__
+from app import __version__, utils
 
 
 class TranscriptExporter(ABC):
@@ -96,6 +96,9 @@ class TranscriptExporter(ABC):
             The complete file path
         """
         self.ensure_directory_exists(directory)
+        # Sanitize filename to remove invalid characters
+        filename = utils.sanitize_filename(filename)
+        
         if include_timestamp:
             filename = self.add_timestamp(filename)
         return os.path.join(directory, f"{filename}.{file_type}")

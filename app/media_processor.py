@@ -28,17 +28,7 @@ class MediaProcessor:
             ffmpeg.probe('')
             logger.debug("FFMPEG is already available in the system PATH.")
         except ffmpeg.Error:
-            try:
-                logger.debug("Initializing FFMPEG...")
-                import static_ffmpeg
-                static_ffmpeg.add_paths()
-                logger.debug("Initialized FFMPEG")
-            except ImportError:
-                logger.debug(
-                    "static_ffmpeg not found, assuming ffmpeg is available system-wide")
-            except Exception as e:
-                logger.error(f"Error initializing FFMPEG: {e}")
-                raise Exception("Error initializing FFMPEG")
+            logger.debug("FFMPEG not found by probe, but assuming it's available system-wide")
 
     def split_audio(self, audio_path, output_dir=None, overlap=0):
         # Set default output directory if not provided

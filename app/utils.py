@@ -13,6 +13,14 @@ def slugify(text):
     return re.sub(r'\W+', '-', text).strip('-').lower()
 
 
+def sanitize_filename(text):
+    """
+    Sanitize text to be safe for filenames (removes invalid characters).
+    """
+    # Remove invalid characters for Windows filenames: < > : " / \ | ? *
+    return re.sub(r'[<>:"/\\|?*]', '', text).strip()
+
+
 def decimal_to_sexagesimal(dec):
     sec = int(dec % 60)
     minu = int((dec // 60) % 60)
